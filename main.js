@@ -1,7 +1,7 @@
 
 'use strict';
 const $ = id => document.getElementById(id);
-const settings = Object.freeze({version:'1.8'});
+const settings = Object.freeze({version:'1.8.1',productURL:''});
 let lang = new URL(location.href).searchParams.get("lang") || 'ja';
 if(!['ja','en'].includes(lang)) lang='ja';
 const tr=(ja,en)=>lang==='ja'?ja:en;
@@ -221,6 +221,7 @@ function render(){
   document.documentElement.lang=lang;
   document.title=tr('Notch Island — Macのノッチで音楽を操作','Notch Island — Music controls in your Mac notch');
   document.querySelector('meta[name="description"]').content=tr('ミュージックとSpotifyをノッチから個別に操作。Mac用アプリ、操作デモと使い方を日本語と英語で紹介。','Control Music and Spotify separately from your Mac notch. Try the interactive demo and explore the controls.');
+  const available = Boolean(settings.productURL);
   const nav=tr(['機能','他との違い','よくある質問'],['Features','Compare','FAQ']);
   const examples=[
     ['grid',tr('止めたい方だけ、ワンクリック。','Pause the right player.'),tr('ミュージックで作業用の曲を流しながら、Spotifyで気になる曲を試聴。ノッチの左右にそれぞれ配置すれば、ポインタを合わせて押すだけで個別に再生・停止できます。','Listening to a playlist in Music and previewing a song in Spotify? Put one on each side of the notch and click either side to play or pause that source.')],
@@ -282,9 +283,10 @@ function render(){
   <div><h2>${tr('対応環境と<br>アップデート','Compatibility<br>and updates')}</h2>
   <p>${tr('Appleシリコン搭載のMacとmacOS 14以降が対象です。アプリ本体の操作画面は日本語です。','For Apple silicon Macs running macOS 14 or later. The app interface is in Japanese.')}</p>
   <button class="textbtn" data-updates>${tr('更新方法を見る','How to update')}</button></div>
-  <div><strong class="amount">v${settings.version}</strong><b>${tr('発売前 · 予定価格299円（買い切り）','Coming soon · Planned price ¥299, one time')}</b>
+  <div><strong class="amount">v${settings.version}</strong><b>${available?tr('299円（買い切り）','¥299, one time'):tr('発売前 · 予定価格299円（買い切り）','Coming soon · Planned price ¥299, one time')}</b>
   <p>${tr('今後公開するメジャーアップデートも永久無料です。','All future updates are free, including major versions.')}</p>
-  <p>${legal()} ${appleHelp()}</p></div></section>
+  <p>${legal()} ${appleHelp()}</p>
+  ${available?`<p><a href="${settings.productURL}" target="_blank" rel="noopener">${tr('BOOTHで商品情報を見る','View details on BOOTH')}</a></p>`:''}</div></section>
   <section id="faq" class="block"><h2>${tr('よくある質問','Questions')}</h2>
   <div>${questions.map(([q,a])=>`<details><summary>${q}${icon("plus")}</summary><p>${a}</p></details>`).join('')}</div></section>
   <div class="photo-credit">${tr('MacBook Proの写真','MacBook Pro photo')} · <a href="https://commons.wikimedia.org/wiki/File:MacBook_Pro_16_(M1_Pro,_2021)_-_Wikipedia.jpg" target="_blank" rel="noopener">Premeditated</a> ${tr('撮影、DFlhb 色補正。ベゼルの切り抜き・画面合成を含む写真と共有画像','with color correction by DFlhb. Photo and share image with cropping and screen overlay')} · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div>
@@ -307,7 +309,7 @@ function showGuide(updates=false){
   $('guide').innerHTML=`${button('close','close',tr('閉じる','Close'),'class="close"')}<img class="appIcon" alt="" src="./assets/icon.png">
   <h2 id="guidetitle">${updates?tr('アップデート方法','How to update'):tr('2つの音源を操作する','Control two players')}</h2>
   <ol>${steps.map(step=>`<li>${step}</li>`).join('')}</ol>
-  ${updates?`<div class="warning">${tr('v1.8は発売前です。上記は購入者版の手順です。','Version 1.8 is not yet available. These steps are for the buyer edition.')} ${legal()} ${appleHelp()}</div>`:`<button class="purchase" data-try>${tr('デモを試す','Try the demo')}</button>`}`;
+  ${updates?`<div class="warning">${settings.productURL?`<a href="https://accounts.booth.pm/library" target="_blank" rel="noopener">${tr('購入者ライブラリを開く','Open BOOTH library')}</a><br>`:tr('発売前です。上記は購入者版の手順です。','Coming soon. These steps are for the buyer edition.')} ${legal()} ${appleHelp()}</div>`:`<button class="purchase" data-try>${tr('デモを試す','Try the demo')}</button>`}`;
   $('guide').showModal();
 }
 function restore(){
