@@ -1,0 +1,286 @@
+
+'use strict';
+const $ = id => document.getElementById(id);
+const settings = Object.freeze({version:'1.8'});
+let lang = new URL(location.href).searchParams.get("lang") || 'ja';
+if(!['ja','en'].includes(lang)) lang='ja';
+const tr=(ja,en)=>lang==='ja'?ja:en;
+const icons={
+  bag:'<path d="M4 7h16l1 14H3ZM9 10V6a3 3 0 0 1 6 0v4"/>',
+  play:'<path fill="currentColor" stroke="none" d="M6 4Q6 1 9 3l13 8q2 1 0 2L9 21q-3 2-3-1Z"/>',
+  pause:'<g fill="currentColor" stroke="none"><rect x="4" y="3" width="6" height="18" rx="1.6"/><rect x="14" y="3" width="6" height="18" rx="1.6"/></g>',
+  next:'<path fill="currentColor" stroke="none" d="M1 5q0-2 2-1l9 6V5q0-2 2-1l10 7q1 1 0 2l-10 7q-2 1-2-1v-5l-9 6q-2 1-2-1Z"/>',
+  heart:'<path d="M12 21C-5 10 4-1 12 6c8-7 17 4 0 15Z"/>',
+  loop:'<path d="m16 2 4 4-4 4M20 6H6a4 4 0 0 0-4 4v2m6 10-4-4 4-4M4 18h14a4 4 0 0 0 4-4v-2"/>',
+  grid:'<path d="M7 5h15M7 12h15M7 19h15M2 5h.2M2 12h.2M2 19h.2" stroke-width="2.7"/>',
+  archive:'<path d="M3 10h6l1 3h4l1-3h6M2 10l4-6h12l4 6v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/>',
+  timer:'<path d="M9 2v3a9 9 0 1 0 4-1M8 8l5 5" stroke-width="2.5"/>',
+  bars:'<g fill="currentColor" stroke="none"><rect x="1" y="11" width="6" height="11" rx="1.7"/><rect x="9" y="6" width="6" height="16" rx="1.7"/><rect x="17" y="2" width="6" height="20" rx="1.7"/></g>',
+  solo:'<path d="M2 15v-3a10 10 0 0 1 20 0v3M2 13h3l1 7H4q-2 0-2-2zm20 0h-3l-1 7h2q2 0 2-2z"/>',
+  wifi:'<path d="M1 9Q12 0 23 9M5 13q7-6 14 0m-10 4q3-3 6 0m-3 3h.01" stroke-width="2.65"/>',
+  battery:'<rect x="1" y="6" width="19" height="12" rx="3"/><path d="M23 11v2"/><rect x="4" y="9" width="13" height="6" rx="1" fill="currentColor" stroke="none"/>',
+  apple:'<path fill="currentColor" stroke="none" d="M16.9.4c0 2.6-1.9 5.2-4.7 5.2-.2-2.6 2.1-5 4.7-5.2ZM20.8 8c-3.7 2.2-3.2 7.1.6 8.7-1.1 3.1-3.2 6.7-5.5 6.7-1.6 0-2.1-1-4.1-1s-2.8 1-4.1 1C5.1 23.4 1.5 17.2 1.5 12.6c0-4.3 2.7-7 6.1-7 1.8 0 3.4 1.2 4.4 1.2s3.2-1.3 4.6-1.3c1.8 0 3.4.8 4.2 2.5Z"/>',
+  search:'<circle cx="10" cy="10" r="7"/><path d="M16 16l6 6"/>',
+  sliders:'<rect x="2" y="3" width="20" height="7" rx="3.5"/><rect x="2" y="14" width="20" height="7" rx="3.5"/><circle cx="6" cy="6.5" r="1"/><circle cx="18" cy="17.5" r="1"/>',
+  note:'<path d="M9 17V6l12-3v11m0-7L9 10" stroke-width="2.6"/><g fill="currentColor"><ellipse cx="6" cy="18" rx="3" ry="2.6"/><ellipse cx="18" cy="15" rx="3" ry="2.6"/></g>',
+  close:'<path d="m5 5 14 14M5 19 19 5"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>',
+  pin:'<path d="M8 8 5 3h14l-3 5v3l4 4v1H4v-1l4-4ZM12 16v6"/>',
+  check:'<path d="m4 12 5 5 11-11"/>',
+  circle:'<circle cx="12" cy="12" r="10"/><path fill="currentColor" d="M10 8v8l6-4Z"/>',
+  plus:'<path d="M3 12h18M12 3v18"/>',
+  reset:'<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>'
+};
+function icon(id){return `<svg aria-hidden="true" class="i i-${id}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[id==='prev'?'next':id]}</svg>`}
+const button=(action,i,label,extra='')=>`<button type="button" data-act="${action}" aria-label="${label}" title="${label}" ${extra}>${icon(i)}</button>`;
+const modes=()=>[
+  tr("プレーヤー","Player"),tr("複数再生","Multi-player"),tr("タイマー","Timer"),tr("Macの状態","Mac stats")
+];
+const tracks=[['Afterglow','Sora'],['Blue Hour','Nagi'],['Horizon','Aoi']];
+const sourceName=i=>i?'Spotify':tr('ミュージック','Apple Music');
+const initial=()=>({mode:0,active:0,tracks:[0,1],play:[true,true],vol:[64,42],solo:null,pin:null,progress:84,loop:false,liked:new Set(),remaining:300,timing:false});
+let st=initial();
+const times=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+const palette=i=>['0deg','244deg','64deg'][i];
+const cover=i=>`<img class="cover" src="./assets/dusk.svg" alt="" style="filter:hue-rotate(${palette(i)})">`;
+const pulse=on=>`<span aria-hidden="true" class="meter ${on?'':'still'}">${[38,72,98,49,66,31].map((h,i)=>`<b style="height:${h}%;animation-delay:-${i*.14}s"></b>`).join('')}</span>`;
+function player(){
+  const s=st.active,t=st.tracks[s],playing=st.play[s];
+  const steps=Array.from({length:58},(_,i)=>`<b style="height:${(18+Math.abs(Math.sin(i*1.24)*Math.cos(i*.31))*77).toFixed(1)}%"></b>`).join('');
+  return `<div class="player">
+    <button data-act="list" class="sleeve ${playing?'':'paused'}" aria-label="${modes()[1]}"><span class="vinyl"></span>${cover(t)}</button>
+    <div class="deck"><div class="heading"><div><strong>${tracks[t][0]}</strong><small><i>${icon('note')}</i>${tracks[t][1]}</small></div>${pulse(playing)}</div>
+    <div class="seek"><div class="wave">${steps}</div><input type="range" aria-label="${tr('再生位置','Playback position')}" min="0" max="243" value="${st.progress}" data-seek></div>
+    <div class="time"><span id="position"></span><span id="left"></span></div>
+    <div class="transport">
+    ${button('like','heart',tr('お気に入り','Favorite'),`aria-pressed="${st.liked.has(t)}"`)}
+    ${button('prev','prev',tr('前の曲','Previous track'))}
+    ${button('play',playing?'pause':'play',playing?tr('一時停止','Pause'):tr('再生','Play'),'class="primary"')}
+    ${button('next','next',tr('次の曲','Next track'))}
+    ${button('repeat','loop',tr('リピート','Repeat'),`aria-pressed="${st.loop}"`)}
+    </div></div></div>`;
+}
+function multi(){
+  return `<div class="multi">${[0,1].map(i=>{
+    const name=sourceName(i),active=st.play[i],t=st.tracks[i];
+    return `<div class="item ${st.solo===i?'solo':''}">
+      <button data-act="track-${i}" class="info" title="${tr('プレーヤーを表示','Open player')}">${cover(t)}<span><strong>${tracks[t][0]}</strong><small>${name} · ${active?tr('再生中','Playing'):tr('一時停止','Paused')}</small></span></button>
+      <label class="level">${st.vol[i]}%<input aria-label="${name} ${tr('音量','volume')}" data-vol="${i}" type="range" value="${st.vol[i]}"></label>
+      ${button('solo-'+i,'solo',name+tr('をソロ',' solo'),`aria-pressed="${st.solo===i}" ${!active&&st.solo!==i?'disabled':''}`)}
+      ${button('pin-'+i,'pin',name+tr('に再生キーを固定',' pin playback key'),`aria-pressed="${st.pin===i}"`)}
+      ${button('prev-'+i,'prev',name+tr(' 前へ',' previous'), st.solo!==null&&st.solo!==i?'disabled':'')}
+      ${button('play-'+i,active?'pause':'play',name+(active?tr(' 一時停止',' pause'):tr(' 再生',' play')),'class="primary"')}
+      ${button('next-'+i,'next',name+tr(' 次へ',' next'), st.solo!==null&&st.solo!==i?'disabled':'')}
+    </div>`}).join('')}
+    <div class="multi-end">${st.solo!==null?`<button data-act="unsolo">${tr('ソロを解除','Exit solo')}</button>`:st.pin!==null?`<button data-act="pinned">${sourceName(st.pin)} · ${tr("固定キーを試す","Try pinned key")}</button>`:tr('ヘッドホンでソロ再生','Select headphones to solo')}
+    <button data-act="stop">${icon('pause')}${tr('すべて一時停止','Pause all')}</button></div></div>`;
+}
+function demo(keep){
+  const m=modes(), can=st.mode===0;
+  const body=can?player():st.mode===1?multi():st.mode===2?`<div class="timer"><strong id="clock">${times(st.remaining)}</strong>
+  ${button('timing',st.timing?'pause':'play',st.timing?tr('一時停止','Pause'):tr('開始','Start'),'class="primary"')}${button('reset','reset',tr('リセット','Reset'))}</div>`:
+  `<div class="stats">${['CPU',tr('メモリ','Memory'),tr('バッテリー','Battery')].map((n,i)=>`<div>${n}<strong>${['11%','12.4 GB','54%'][i]}</strong></div>`).join('')}<small>${tr('表示例 · 24種類から選択可能','Sample data · 24 metrics available')}</small></div>`;
+  $('notch').innerHTML=`<div class="toolbar">
+  ${button(can?'list':'album',can?'grid':'note',can?m[1]:m[0],`aria-pressed="${st.mode<2}"`)}
+  ${button('shelf','archive',tr('ファイルの一時保管','File shelf'),`aria-pressed="${st.mode===4}"`)}<span></span>
+  ${button('timer','timer',m[2],`aria-pressed="${st.mode===2}"`)}
+  ${button('stats','bars',m[3],`aria-pressed="${st.mode===3}"`)}</div>
+  ${st.mode===4?`<div class="shelf">${icon('archive')}<strong>${tr('ファイルを一時保管','File shelf')}</strong>${tr('Mac版では、ここにファイルをドラッグできます。','In the Mac app, drag files here to hold them.')}</div>`:body}`;
+  $('modes').innerHTML=m.map((label,i)=>`<button data-act="mode-${i}" aria-pressed="${st.mode===i}">${icon(['note','grid','timer','bars'][i])}${label}</button>`).join('');
+  $('instruction').textContent=[
+    tr('再生ボタンや波形をクリックしてみてください。','Try the play button or click the waveform.'),
+    tr('片方の音だけ止めたり、ヘッドホンでソロにできます。','Pause one source or click the headphones to solo it.'),
+    tr('5分間のタイマーを試せます。','Try a five-minute timer.'),
+    tr('実際のアプリでは、表示する情報を変更できます。','Choose your own metrics in the Mac app.'),
+    tr('ファイルの操作はMac版で利用できます。','File handling is available in the Mac app.')
+  ][st.mode]+' '+tr('音の出ないデモです。','Silent demo.');
+  $('notch').classList.toggle('listing',st.mode===1);
+  paintProgress();
+  if(keep)document.querySelector('[data-act="'+keep+'"]')?.focus({preventScroll:true});
+}
+function paintProgress(){
+  if(!$('position'))return;
+  $('position').textContent=times(st.progress);$('left').textContent='−'+times(243-st.progress);
+  document.querySelector('[data-seek]').value=st.progress;
+  document.querySelectorAll('.wave b').forEach((b,i)=>b.classList.toggle('lit',i<st.progress/243*58));
+}
+
+
+
+const brand=()=>`<a class="brand" href="#home"><img src="./assets/icon.png" width="42" height="42" alt="">Notch Island</a>`;
+const guideButton=()=>`<button class="try" data-guide>${tr('使い方を見る','How it works')}</button>`;
+const legal=()=>tr('Developer ID署名・Apple公証は未取得です。macOSが初回起動をブロックする場合があります。','This app has no Developer ID signature or Apple notarization. macOS may block it from opening.');
+const appleHelp=()=>`<a href="https://support.apple.com/${tr('ja-jp','en-us')}/102445" target="_blank" rel="noopener">${tr('Appleの安全ガイド','Apple’s safety guide')}</a>`;
+const lifetime=()=>tr('一度の購入で、今後リリースするNotch Islandの全バージョンを追加料金なしで利用できます。メジャーアップデートも含みます。','Your purchase includes every future release of Notch Island at no extra cost, including major upgrades.');
+function render(){
+  document.documentElement.lang=lang;
+  document.title=tr('Notch Island — Macのノッチで音楽を操作','Notch Island — Music controls in your Mac notch');
+  document.querySelector('meta[name="description"]').content=tr('ミュージックとSpotifyをノッチから個別に操作。Mac用アプリ、操作デモと使い方を日本語と英語で紹介。','Control Music and Spotify separately from your Mac notch. Try the interactive demo and explore the controls.');
+  const nav=tr(['機能','他との違い','よくある質問'],['Features','Compare','FAQ']);
+  const examples=[
+    ['grid',tr('止めたい方だけ、ワンクリック。','Pause the right player.'),tr('ミュージックで作業用の曲を流しながら、Spotifyで気になる曲を試聴。ノッチの左右にそれぞれ配置すれば、ポインタを合わせて押すだけで個別に再生・停止できます。','Listening to a playlist in Music and previewing a song in Spotify? Put one on each side of the notch and click either side to play or pause that source.')],
+    ['solo',tr('ソロを解除したら、元の続きから。','Go solo, then pick up where you left off.'),tr('ヘッドホンを押すと、選んだ音源だけが残ります。解除すると、アプリが一時停止した曲や動画だけが、同じ内容なら再開します。','Click the headphones to hear one source. When you leave solo mode, only the tracks or videos the app paused resume, provided the content hasn’t changed.')],
+    ['pin',tr('再生キーの操作先を固定。','Choose what your media key controls.'),tr('再生元をピン留めすれば、別のアプリを開いても再生キーの操作先はそのまま。対応する音源はジャケット上のスクロールで音量も変えられます。','Pin a source so your keyboard’s play key stays with it while you switch apps. Scroll on the artwork to adjust the volume of a supported player.')]];
+  const questions=[
+    [tr('自分のMacで使えますか？','Will it run on my Mac?'),tr('Appleシリコン搭載のMacとmacOS 14以降が対象です。Intel Macには対応していません。アプリ本体の操作表示は日本語です。','Requires Apple silicon and macOS 14 or later. Intel Macs are not supported. The Mac app’s interface is in Japanese.')],
+    [tr('起動時の警告について教えてください。','What if macOS blocks the app?'),legal()+' '+tr('入手元や安全性が確認できない場合、破損やマルウェアの警告が出た場合は起動を中止してください。管理されたMacでは利用できないことがあります。','Do not proceed if you cannot verify the source or see a damaged-app or malware warning. Managed Macs may restrict installation.')+' '+appleHelp()],
+    [tr('YouTubeやChromeの別タブも操作できますか？','Can I control individual Chrome tabs?'),tr('macOSが選択中のChromeは通常の再生・停止に対応します。YouTubeなどのタブごとの操作には別途Chrome拡張が必要です。現在は手動導入のため、拡張機能を使えない環境もあります。','Standard controls work when macOS selects Chrome. Controlling individual tabs on supported sites such as YouTube requires the optional, manually installed Chrome extension. Some setups block it.')],
+    [tr('どんな権限が必要ですか？','Which permissions does the app request?'),tr('音楽アプリの操作にはオートメーション、再生キーの固定にはアクセシビリティ、次の予定を表示する場合はカレンダーを使います。必要な機能だけ許可できます。','Automation is used to control music apps, Accessibility to pin your media key, and Calendar to show your next event. Grant only the permissions you need.')],
+    [tr('永久無料アップデートとは？','What do lifetime updates include?'),lifetime()+' '+tr('BOOTHライブラリから最新版を再ダウンロードする方式です。アプリが1日1回、新しい版を確認します。インストールは手動です。更新頻度や将来のmacOSへの対応は保証していません。一部機能はmacOSの非公開APIに依存します。','Get the latest version through your BOOTH library. The app checks daily. You install updates manually. Release frequency and compatibility with every future macOS version aren’t guaranteed. Some features rely on private macOS APIs.')]];
+  $('page').innerHTML=`
+  <div class="intro" id="home">
+  <header>${brand()}<nav>${nav.map((n,i)=>`<a href="#${['features','compare','faq'][i]}">${n}</a>`).join('')}</nav>
+  <div class="right"><button data-lang lang="${tr('en','ja')}" class="language" aria-label="${tr('Switch to English','日本語に切り替え')}">${icon('globe')}${tr('EN','日本語')}</button>
+  <button class="topBuy" data-guide><span>${tr('使い方','Guide')}</span></button></div></header>
+  <main>
+  <section class="hero"><h1>${tr('音楽の操作を、<wbr>ノッチに。','Your music, <wbr>in the notch.')}</h1>
+  <p>${tr('Spotifyも、ミュージックも。<span>止めたい音だけ、ワンクリック。</span>','Spotify and Apple Music, side by side. <wbr>Pause just the one you want.')}</p>
+  <div class="actions"><button data-try class="purchase">${icon('circle')}${tr('デモを試す','Try the demo')}</button>${guideButton()}</div>
+  <div class="terms">Apple silicon<i></i>macOS 14+<i></i>${tr('日本語UI','Japanese UI')}</div>
+  </section>
+  <section id="demo" aria-label="${tr('操作デモ','Interactive demo')}">
+  <div class="aluminium"><div class="display">
+  <div class="menubar" aria-hidden="true"><div>${icon('apple')}<b>Finder</b><span>${tr('ファイル','File')}</span><span>${tr('編集','Edit')}</span><span>${tr('表示','View')}</span></div><div>${icon('battery')}${icon('wifi')}${icon('search')}${icon('sliders')}<b>9:41</b></div></div>
+  <div class="pod"><div id="notch"></div></div>
+  </div></div>
+  <div class="pick"><div id="modes"></div><p id="instruction"></p></div></section>
+  </main></div>
+  <section id="features" class="block"><div class="feature-head">
+  <h2>${tr('同時に流しても、<br>操作は別々。','Two players.<br>Separate controls.')}</h2>
+  <p>${tr('アプリを行ったり来たりせずに、作業中の画面から音楽をコントロール。SwiftとAppKit、SwiftUIで作ったMac専用アプリです。','Keep your work in view while you control what’s playing. Built natively for Mac with Swift, AppKit and SwiftUI.')}</p></div>
+  <div class="showcase"><figure><img src="./assets/players.png" alt="${tr('実機で描画したミュージックとSpotifyの2行の操作画面','Native Mac interface with individual controls for Music and Spotify')}"><figcaption>${tr('Mac版の表示例','Mac app preview · Japanese interface')}</figcaption></figure>
+  <div class="uses">${examples.map(([i,h,p])=>`<article>${icon(i)}<div><h3>${h}</h3><p>${p}</p></div></article>`).join('')}</div></div>
+  </section>
+  <section id="compare" class="block"><h2>${tr('他のプレーヤーとの違い','How it compares')}</h2>
+  <p>${tr('操作したい場面に合わせて選べます。','Pick the controls that fit the way you listen.')}</p>
+  <div class="table">
+  ${[
+  ['Notch Island',tr('複数の音源を使い分けたい','For switching between sources'),tr('ノッチの左右に再生元を配置。個別操作、ソロと復帰、再生キーの固定をひとつの一覧で。','Two sources on the notch. Control each, solo and restore playback, or pin your play key in one list.')],
+  [tr('macOS「再生中」','macOS Now Playing'),tr('標準機能で操作したい','For built-in controls'),tr('コントロールセンターから再生・一時停止、スキップ、再生位置の変更ができます。','Control Center provides play, pause, skip and seeking without switching windows.'),'https://support.apple.com/guide/mac-help/quickly-change-settings-with-control-center-mchlc9d0e1f2/mac'],
+  ['NotchNook Pro',tr('音楽と予定をまとめたい','For an all-in-one workspace'),tr('歌詞や再生キュー、アプリ別音量に加えて、予定やファイルもノッチで扱えます。','Brings lyrics, queue, per-app volume, calendars and files into the notch.'),'https://getnotchnook.com/'],
+  ['Boring Notch',tr('オープンソースで使いたい','For open-source customization'),tr('音楽操作とビジュアライザーを備え、ソースコードも公開しています。','Music controls and a visualizer, with the source code available on GitHub.'),'https://github.com/TheBoredTeam/boring.notch']
+  ].map(([n,h,p,u])=>`<div>${u?`<a href="${u}" target="_blank" rel="noopener">${n}</a>`:`<b><img src="./assets/icon.png" alt="">${n}</b>`}<strong>${h}</strong><span>${p}</span></div>`).join('')}
+  </div><small>${tr('各製品名のリンクは公式情報です。各製品の主な使い方を抜粋しています。','Follow the product links for official feature details.')}</small></section>
+  <section id="pricing" class="block">
+  <div><h2>${tr('対応環境と<br>アップデート','Compatibility<br>and updates')}</h2>
+  <p>${tr('Appleシリコン搭載のMacとmacOS 14以降が対象です。アプリ本体の操作画面は日本語です。','For Apple silicon Macs running macOS 14 or later. The app interface is in Japanese.')}</p>
+  <button class="textbtn" data-updates>${tr('更新方法を見る','How to update')}</button></div>
+  <div><strong class="amount">v${settings.version}</strong><b>${tr('発売前 · 予定価格299円（買い切り）','Coming soon · Planned price ¥299, one time')}</b>
+  <p>${tr('今後公開するメジャーアップデートも永久無料です。','All future updates are free, including major versions.')}</p>
+  <p>${legal()} ${appleHelp()}</p></div></section>
+  <section id="faq" class="block"><h2>${tr('よくある質問','Questions')}</h2>
+  <div>${questions.map(([q,a])=>`<details><summary>${q}${icon("plus")}</summary><p>${a}</p></details>`).join('')}</div></section>
+  <footer>${brand()}<button data-updates>${tr('アップデート','Updates')}</button><button data-lang>${icon('globe')}${tr('English','日本語')}</button></footer>`;
+  demo();
+}
+
+
+function showGuide(updates=false){
+  const steps=updates?[
+    tr('メニューバーのNotch Islandから「アップデートを確認」を選びます。購入者版では1日1回の自動確認も選べます。','Choose “アップデートを確認” (Check for updates) in the Notch Island menu. The buyer edition can check daily.'),
+    tr('購入時のBOOTHアカウントでライブラリを開き、同じ商品の最新版をダウンロードします。再購入は不要です。','Open your BOOTH library with the original account and download the latest version from the same product. No repurchase is needed.'),
+    tr('Notch Islandを終了し、アプリケーションフォルダの旧版を入れ替えてから起動します。','Quit Notch Island, replace the previous version in Applications, then relaunch it.')
+  ]:[
+    tr('ミュージックとSpotifyを再生し、画面上部中央にポインタを合わせます。','Start playback in Music and Spotify and move your pointer to the top center of the screen.'),
+    tr('止めたい音源の行で一時停止を押します。ヘッドホンを押すと、その音源だけを残せます。','Pause either row independently. Click its headphones to hear only that source.'),
+    tr('ジャケットをスクロールすると音量調整、ピンを押すと再生キーの操作先を固定できます。','Scroll the artwork to adjust volume or click the pin to lock the media key to one player.')
+  ];
+  $('guide').innerHTML=`${button('close','close',tr('閉じる','Close'),'class="close"')}<img class="appIcon" alt="" src="./assets/icon.png">
+  <h2 id="guidetitle">${updates?tr('アップデート方法','How to update'):tr('2つの音源を操作する','Control two players')}</h2>
+  <ol>${steps.map(step=>`<li>${step}</li>`).join('')}</ol>
+  ${updates?`<div class="warning">${tr('v1.8は発売前です。上記は購入者版の手順です。','Version 1.8 is not yet available. These steps are for the buyer edition.')} ${legal()} ${appleHelp()}</div>`:`<button class="purchase" data-try>${tr('デモを試す','Try the demo')}</button>`}`;
+  $('guide').showModal();
+}
+function restore(){
+  if(st.solo===null)return;
+  const other=1-st.solo;
+  st.play[other]=st.saved;
+  st.solo=null;
+}
+function changeTrack(i,d){
+  st.tracks[i]=(st.tracks[i]+3+d)%3;
+  if(i===st.active)st.progress=0;
+}
+function act(key){
+  let [a,i]=key.split('-');
+  i=i===undefined?st.active:Number(i);
+  switch(a){
+    case 'mode':st.mode=i;break;
+    case 'list':st.mode=1;break;
+    case 'album':st.mode=0;break;
+    case 'track':st.mode=0;if(i!==st.active)st.progress=0;st.active=i;break;
+    case 'shelf':st.mode=4;break;
+    case 'stats':st.mode=3;break;
+    case 'timer':st.mode=2;break;
+    case 'reset':st.remaining=300;st.timing=false;break;
+    case 'timing':if(!st.remaining)st.remaining=300;st.timing=!st.timing;break;
+    case 'play':case 'pinned':{
+      if(a==='pinned')i=st.pin;
+      const next=!st.play[i];
+      if(st.solo!==null&&i!==st.solo)restore();
+      st.play[i]=next;break;
+    }
+    case 'prev':case 'next':changeTrack(i,a==='next'?1:-1);break;
+    case 'like':{const t=st.tracks[i];if(st.liked.has(t))st.liked.delete(t);else st.liked.add(t);break}
+    case 'repeat':st.loop=!st.loop;break;
+    case 'solo':
+      if(st.solo!==null)restore();
+      else{st.solo=i;st.saved=st.play[1-i];st.play[1-i]=false;}
+      break;
+    case 'pin':st.pin=st.pin===i?null:i;break;
+    case 'unsolo':restore();break;
+    case 'stop':st.solo=null;st.play=[false,false];break;
+    case 'close':$('guide').close();return;
+  }
+  demo(key);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  if(b.hasAttribute('data-lang')){
+    const footer=!!b.closest('footer');const url=new URL(location.href);
+    lang=tr('en','ja');url.searchParams.set('lang',lang);
+    history.replaceState(null,'',url);render();
+    document.querySelector((footer?'footer':'header')+' [data-lang]').focus({preventScroll:true});
+  }else if(b.hasAttribute('data-guide'))showGuide();
+  else if(b.hasAttribute('data-updates'))showGuide(true);
+  else if(b.hasAttribute('data-try')){
+    $('guide').close();st.mode=1;demo();
+    $('demo').scrollIntoView({block:'center'});
+    document.querySelector('[data-act="play-1"]').focus({preventScroll:true});
+  }else if(b.dataset.act)act(b.dataset.act);
+});
+document.addEventListener('input',e=>{
+  const s=e.target;
+  if(s.hasAttribute('data-seek')){st.progress=+s.value;paintProgress()}
+  if(s.hasAttribute('data-vol')){st.vol[+s.dataset.vol]=+s.value;s.parentNode.firstChild.textContent=s.value+'%'}
+});
+document.addEventListener('wheel',e=>{
+ const tile=e.target.closest('.info');
+ if(!tile||!e.deltaY)return;
+ e.preventDefault();
+ const i=Number(tile.dataset.act.slice(-1));
+ st.vol[i]=Math.max(0,Math.min(100,st.vol[i]-Math.sign(e.deltaY)*3));
+ const s=document.querySelector('[data-vol="'+i+'"]');s.value=st.vol[i];s.parentNode.firstChild.textContent=s.value+'%';
+},{passive:false});
+setInterval(()=>{
+  if(document.hidden)return;
+  if(st.timing){
+    if(--st.remaining<=0){st.timing=false;if(st.mode===2)demo()}
+    if($('clock'))$('clock').textContent=times(st.remaining);
+  }
+  if(st.play[st.active]&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    if(++st.progress>243){st.progress=0;if(!st.loop)changeTrack(st.active,1);if(st.mode<2)demo()}
+    else paintProgress();
+  }
+},1000);
+render();
+function linkedPanel(){
+  if(location.hash==='#updates'||location.hash==='#guide') showGuide(location.hash==='#updates');
+}
+window.addEventListener('hashchange',linkedPanel);
+$('guide').addEventListener('close',()=>{
+  if(['#updates','#guide'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
+});
+linkedPanel();
+
