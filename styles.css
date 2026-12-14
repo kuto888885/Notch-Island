@@ -28,14 +28,15 @@ h1{font-size:clamp(3rem,5.45vw,5.25rem);letter-spacing:-.065em}
 .purchase span{border-left:1px solid #ffffff4d;padding-left:13px;margin-left:4px;line-height:1.06}.purchase .i{margin-top:-2px}
 .try{border-radius:100px;background:#ffffff91;border:1px solid #d7d4e6}.try:hover{background:white;transform:translateY(-2px)}
 .terms{display:flex;gap:11px;align-items:center;justify-content:center;color:#626075;font-size:.91rem;margin-top:16px;font-weight:500}.terms i{width:3px;height:3px;border-radius:50%;background:currentColor}
-/* Geometry in the levelled 3000 × 2810 photo viewport. */
-#demo{width:min(100%,1050px);margin:auto;scroll-margin-top:32px}
-.machine{position:relative;aspect-ratio:3000/2810;isolation:isolate}
-.hardware{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 17px 17px #1b103829) drop-shadow(0 4px 3px #231b3033)}
-.display{position:absolute;left:13.35%;width:73.95%;top:0;margin-top:1.97%;aspect-ratio:2218/1425;background:#6142ab url(./assets/silk.jpg) center/cover no-repeat;clip-path:polygon(0 0,100% 0,97.25% 100%,.48% 100%);border-radius:1.55% 1.55% 0 0 / 2.4% 2.4% 0 0;container-type:inline-size}
-.menubar,.menubar div{display:flex;align-items:center}.menubar{height:3.85cqw;justify-content:space-between;background:#210f3729;padding:0 2.6cqw;color:white;font-size:1.5cqw;text-shadow:0 1px 4px #362d5890}
-.menubar div{gap:1.45cqw;font-weight:500}.menubar .i-battery{font-size:1.85cqw}
-.pod{width:59%;position:absolute;top:0;left:50%;transform:translateX(-50%);container-type:inline-size;filter:drop-shadow(0 12px 21px #23042847)}
+/* Rectify just the photographed display lid. No keyboard or lower case. */
+#demo{width:min(90%,1060px);margin:auto;scroll-margin-top:40px}
+.machine{position:relative;aspect-ratio:2274/1532;container-type:inline-size;isolation:isolate;filter:drop-shadow(0 16px 19px #2012452b) drop-shadow(0 2px 2px #24193933)}
+.hardware{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform-origin:50% 0;transform:perspective(100cqw) rotateX(3.08deg) scaleY(.966)}
+.display{position:absolute;top:2.12%;left:1.25%;width:97.5%;aspect-ratio:1710/1112;overflow:hidden;isolation:isolate;container-type:inline-size;border-radius:1.2% 1.2% 0 0 / 1.85% 1.85% 0 0;background:#08080d}
+.desktop{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.menubar{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;pointer-events:none}
+.menubar img{height:1.5625cqw;width:auto}
+.pod{width:49%;position:absolute;top:0;left:50%;transform:translateX(-50%);container-type:inline-size;filter:drop-shadow(0 12px 21px #23042847)}
 #notch{background:radial-gradient(ellipse 68% 83% at 20% 85%,#632139,transparent),radial-gradient(ellipse 78% 97% at 95% 114%,#3e191e,transparent),linear-gradient(black 16%,#17070f 60%);color:#fff;border-radius:0 0 6cqw 6cqw;font-size:3.1cqw;height:43.5cqw;position:relative;user-select:none;--accent:#ff9583}
 #notch:before,#notch:after{content:"";position:absolute;top:-.02px;width:3.5cqw;height:3.5cqw;background:radial-gradient(circle at 0 100%,transparent 69%,#000 71%);right:99.95%}
 #notch:after{left:99.95%;right:auto;transform:scaleX(-1)}
@@ -79,14 +80,11 @@ h1{font-size:clamp(3rem,5.45vw,5.25rem);letter-spacing:-.065em}
 .timer button{font-size:4cqw}.stats{flex-wrap:wrap;align-content:center;gap:5cqw}
 .stats div{width:24cqw;text-align:center;color:#fffB;font-size:2.9cqw}.stats strong{display:block;font-size:5.6cqw;color:white}
 .stats small,.shelf{color:#fffd}.shelf{flex-direction:column;font-size:2.85cqw;gap:1cqw}.shelf strong{font-size:4cqw}.shelf svg{font-size:6cqw}
-.pick{position:absolute;top:34%;left:0;width:100%;text-align:center}
+.pick{position:relative;padding-top:30px;text-align:center}
 .photo-credit{width:min(1090px,88%);margin:0 auto 18px;font-size:.79rem;color:var(--muted);text-align:center;text-wrap:balance}
 @media(min-width:761px){
   .hero{padding-block:clamp(42px,6.1vh,88px) clamp(42px,6vh,78px)}
-  .pick #modes{background:#f7f6ffca;box-shadow:inset 0 0 0 1px #fff9,0 6px 18px #230e5226;backdrop-filter:blur(18px)}
-  .pick #modes button{font-size:clamp(.8rem,1.44vw,.93rem);padding:9px clamp(10px,1.6vw,18px);color:#33254d}
-  .pick #instruction{font-size:clamp(.76rem,1.43vw,.93rem);color:white;text-shadow:0 1px 5px #1d0a5f,0 1px 12px #281160;margin:10px auto 0}
-  .display{background-image:linear-gradient(transparent 48%,#24144b66),url(./assets/silk.jpg)}
+
 }
 #modes{display:inline-flex;padding:5px;gap:4px;border-radius:99px;background:#efeff5}
 #modes button{padding:9px 18px;font-size:.925rem;white-space:nowrap;border-radius:50px;color:#5a5b6b}
@@ -209,19 +207,18 @@ dialog{padding:25px 19px}.level input{height:4cqw}
 #pricing>div:last-child{max-width:400px;margin:auto}
 
 @media(max-width:1000px){
-  .pod{width:65%}
-  .menubar div>span:nth-child(n+3),.menubar .i-sliders{display:none}
+  #demo{width:93%}
+  .pod{width:57%}
+  .menubar img:last-child{mask-image:linear-gradient(90deg,transparent 7%,black 10%)}
+  .menubar img:first-child{mask-image:linear-gradient(90deg,black 61.5%,transparent 64%)}
 }
 @media(max-width:760px){
-  .machine{width:121%;margin-left:-10.5%;aspect-ratio:auto;padding-top:65%}
-  .hardware{height:auto;mask-image:linear-gradient(black 54%,transparent 63%)}
-  .menubar{display:none}
-  .pod{width:84%}
-  .pick{position:relative;width:80%;margin:auto;padding-top:22px}
+  #demo{width:95%}
+  .pod{width:74%}
+  .menubar img:first-child{mask-image:linear-gradient(90deg,black 33.5%,transparent 36%)}
+  .menubar img:last-child{mask-image:linear-gradient(90deg,transparent 46%,black 49%)}
 }
 @media(max-width:600px){
-  .machine{width:129%;margin-left:-14.5%;padding-top:74%}
-  .pick{width:74%;padding-top:12px}
   .pod{width:92%}
-  .hardware{mask-image:linear-gradient(black 55%,transparent 62%)}
+  .menubar{display:none}
 }

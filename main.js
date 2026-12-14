@@ -139,16 +139,19 @@ function render(){
   </section>
   <section id="demo" aria-label="${tr('操作デモ','Interactive demo')}">
   <div class="machine">
-    <svg class="hardware" viewBox="620 124 3000 2810" aria-hidden="true" focusable="false">
-      <defs><clipPath id="case-outline"><path d="M990 192 Q990 128 1048 127 L3207 170 Q3264 171 3263 227 L3195 1666 L3192 1702 Q3214 1712 3222 1742 L3583 2835 Q3594 2864 3574 2906 Q3560 2947 3512 2947 L703 2900 Q641 2897 642 2849 Q633 2813 641 2791 L982 1698 Q988 1675 1003 1663 L999 1620 Z"/></clipPath></defs>
-      <image href="./assets/macbook-pro.webp" width="4032" height="3024" clip-path="url(#case-outline)" transform="matrix(1 -.019 .0035 1 -1 40)"/>
+    <svg class="hardware" viewBox="990 148 2274 1532" aria-hidden="true" focusable="false">
+      <defs><clipPath id="lid"><path d="M990 193 Q990 128 1048 127 L3207 170 Q3264 171 3263 227 L3195 1666 Q3194 1690 3189 1695 L1004 1650 Q999 1641 999 1620 Z"/></clipPath></defs>
+      <image href="./assets/macbook-pro.webp" width="4032" height="3024" clip-path="url(#lid)" transform="matrix(1 -.019 .0202 1 -3 40)"/>
+      <path d="M1017 213H3240L3205 1607H1052Z" fill="#050509"/>
     </svg>
     <div class="display">
-      <div class="menubar" aria-hidden="true"><div><b>Finder</b><span>${tr('ファイル','File')}</span><span>${tr('編集','Edit')}</span><span>${tr('表示','View')}</span></div><div>${icon('battery')}${icon('wifi')}${icon('search')}${icon('sliders')}<b>9:41</b></div></div>
+      <img class="desktop" src="./assets/desktop.webp" alt="" width="1920" height="1080" fetchpriority="high">
+      <div class="menubar" aria-hidden="true"><img src="./assets/finder.png" width="480" height="30" alt=""><img src="./assets/status.png" width="390" height="30" alt=""></div>
       <div class="pod"><div id="notch"></div></div>
     </div>
-    <div class="pick"><div id="modes"></div><p id="instruction"></p></div>
-  </div></section>
+  </div>
+  <div class="pick"><div id="modes"></div><p id="instruction"></p></div>
+  </section>
   </main></div>
   <section id="features" class="block"><div class="feature-head">
   <h2>${tr('同時に流しても、<br>操作は別々。','Two players.<br>Separate controls.')}</h2>
@@ -175,7 +178,7 @@ function render(){
   <p>${legal()} ${appleHelp()}</p></div></section>
   <section id="faq" class="block"><h2>${tr('よくある質問','Questions')}</h2>
   <div>${questions.map(([q,a])=>`<details><summary>${q}${icon("plus")}</summary><p>${a}</p></details>`).join('')}</div></section>
-  <div class="photo-credit">${tr('MacBook Proの写真','MacBook Pro photo')} · <a href="https://commons.wikimedia.org/wiki/File:MacBook_Pro_16_(M1_Pro,_2021)_-_Wikipedia.jpg" target="_blank" rel="noopener">Premeditated</a> ${tr('撮影、DFlhb 色補正。切り抜き・画面合成を含む写真と共有画像','with color correction by DFlhb. Photo and share image with cropping and screen overlay')} · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div>
+  <div class="photo-credit">${tr('MacBook Proの写真','MacBook Pro photo')} · <a href="https://commons.wikimedia.org/wiki/File:MacBook_Pro_16_(M1_Pro,_2021)_-_Wikipedia.jpg" target="_blank" rel="noopener">Premeditated</a> ${tr('撮影、DFlhb 色補正。ベゼルの切り抜き・画面合成を含む写真と共有画像','with color correction by DFlhb. Photo and share image with cropping and screen overlay')} · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div>
   <footer>${brand()}<button data-updates>${tr('アップデート','Updates')}</button><button data-lang>${icon('globe')}${tr('English','日本語')}</button></footer>`;
   demo();
 }
