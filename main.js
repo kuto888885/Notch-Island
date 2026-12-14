@@ -1,7 +1,7 @@
 
 'use strict';
 const $ = id => document.getElementById(id);
-const settings = Object.freeze({version:'1.8.1',productURL:''});
+const settings = Object.freeze({version:'1.9',productURL:''});
 let lang = new URL(location.href).searchParams.get("lang") || 'ja';
 if(!['ja','en'].includes(lang)) lang='ja';
 const tr=(ja,en)=>lang==='ja'?ja:en;
@@ -232,7 +232,7 @@ function render(){
     [tr('起動時の警告について教えてください。','What if macOS blocks the app?'),legal()+' '+tr('入手元や安全性が確認できない場合、破損やマルウェアの警告が出た場合は起動を中止してください。管理されたMacでは利用できないことがあります。','Do not proceed if you cannot verify the source or see a damaged-app or malware warning. Managed Macs may restrict installation.')+' '+appleHelp()],
     [tr('YouTubeやChromeの別タブも操作できますか？','Can I control individual Chrome tabs?'),tr('macOSが選択中のChromeは通常の再生・停止に対応します。YouTubeなどのタブごとの操作には別途Chrome拡張が必要です。現在は手動導入のため、拡張機能を使えない環境もあります。','Standard controls work when macOS selects Chrome. Controlling individual tabs on supported sites such as YouTube requires the optional, manually installed Chrome extension. Some setups block it.')],
     [tr('どんな権限が必要ですか？','Which permissions does the app request?'),tr('音楽アプリの操作にはオートメーション、再生キーの固定にはアクセシビリティ、次の予定を表示する場合はカレンダーを使います。必要な機能だけ許可できます。','Automation is used to control music apps, Accessibility to pin your media key, and Calendar to show your next event. Grant only the permissions you need.')],
-    [tr('永久無料アップデートとは？','What do lifetime updates include?'),lifetime()+' '+tr('BOOTHライブラリから最新版を再ダウンロードする方式です。アプリが1日1回、新しい版を確認します。インストールは手動です。更新頻度や将来のmacOSへの対応は保証していません。一部機能はmacOSの非公開APIに依存します。','Get the latest version through your BOOTH library. The app checks daily. You install updates manually. Release frequency and compatibility with every future macOS version aren’t guaranteed. Some features rely on private macOS APIs.')]];
+    [tr('永久無料アップデートとは？','What do lifetime updates include?'),lifetime()+' '+tr('決済後に保存した購入コードで、最新版を再ダウンロードできます。アプリが1日1回、新しい版を確認します。インストールは手動です。更新頻度や将来のmacOSへの対応は保証していません。一部機能はmacOSの非公開APIに依存します。','Use your saved purchase code to download the latest version. The app checks daily. You install updates manually. Release frequency and compatibility with every future macOS version aren’t guaranteed. Some features rely on private macOS APIs.')]];
   $('page').innerHTML=`
   <div class="intro" id="home">
   <header>${brand()}<nav>${nav.map((n,i)=>`<a href="#${['features','compare','faq'][i]}">${n}</a>`).join('')}</nav>
@@ -286,7 +286,7 @@ function render(){
   <div><strong class="amount">v${settings.version}</strong><b>${available?tr('299円（買い切り）','¥299, one time'):tr('発売前 · 予定価格299円（買い切り）','Coming soon · Planned price ¥299, one time')}</b>
   <p>${tr('今後公開するメジャーアップデートも永久無料です。','All future updates are free, including major versions.')}</p>
   <p>${legal()} ${appleHelp()}</p>
-  ${available?`<p><a href="${settings.productURL}" target="_blank" rel="noopener">${tr('BOOTHで商品情報を見る','View details on BOOTH')}</a></p>`:''}</div></section>
+  ${available?`<p><a href="${settings.productURL}/?lang=${lang}" target="_blank" rel="noopener">${tr('販売ページを見る','View store')}</a></p>`:''}</div></section>
   <section id="faq" class="block"><h2>${tr('よくある質問','Questions')}</h2>
   <div>${questions.map(([q,a])=>`<details><summary>${q}${icon("plus")}</summary><p>${a}</p></details>`).join('')}</div></section>
   <div class="photo-credit">${tr('MacBook Proの写真','MacBook Pro photo')} · <a href="https://commons.wikimedia.org/wiki/File:MacBook_Pro_16_(M1_Pro,_2021)_-_Wikipedia.jpg" target="_blank" rel="noopener">Premeditated</a> ${tr('撮影、DFlhb 色補正。ベゼルの切り抜き・画面合成を含む写真と共有画像','with color correction by DFlhb. Photo and share image with cropping and screen overlay')} · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div>
@@ -299,7 +299,7 @@ function render(){
 function showGuide(updates=false){
   const steps=updates?[
     tr('メニューバーのNotch Islandから「アップデートを確認」を選びます。購入者版では1日1回の自動確認も選べます。','Choose “アップデートを確認” (Check for updates) in the Notch Island menu. The buyer edition can check daily.'),
-    tr('購入時のBOOTHアカウントでライブラリを開き、同じ商品の最新版をダウンロードします。再購入は不要です。','Open your BOOTH library with the original account and download the latest version from the same product. No repurchase is needed.'),
+    tr('購入後に表示される購入コードを保存し、購入者ページから最新版をダウンロードしてください。再購入は不要です。','Save the purchase code shown after checkout. Use it on the downloads page to get the latest version at no extra charge.'),
     tr('Notch Islandを終了し、アプリケーションフォルダの旧版を入れ替えてから起動します。','Quit Notch Island, replace the previous version in Applications, then relaunch it.')
   ]:[
     tr('ミュージックとSpotifyを再生し、画面上部中央にポインタを合わせます。','Start playback in Music and Spotify and move your pointer to the top center of the screen.'),
@@ -309,7 +309,7 @@ function showGuide(updates=false){
   $('guide').innerHTML=`${button('close','close',tr('閉じる','Close'),'class="close"')}<img class="appIcon" alt="" src="./assets/icon.png">
   <h2 id="guidetitle">${updates?tr('アップデート方法','How to update'):tr('2つの音源を操作する','Control two players')}</h2>
   <ol>${steps.map(step=>`<li>${step}</li>`).join('')}</ol>
-  ${updates?`<div class="warning">${settings.productURL?`<a href="https://accounts.booth.pm/library" target="_blank" rel="noopener">${tr('購入者ライブラリを開く','Open BOOTH library')}</a><br>`:tr('発売前です。上記は購入者版の手順です。','Coming soon. These steps are for the buyer edition.')} ${legal()} ${appleHelp()}</div>`:`<button class="purchase" data-try>${tr('デモを試す','Try the demo')}</button>`}`;
+  ${updates?`<div class="warning">${settings.productURL?`<a href="${settings.productURL}/library?lang=${lang}" target="_blank" rel="noopener">${tr('購入者ページを開く','Open downloads')}</a><br>`:tr('発売前です。上記は購入者版の手順です。','Coming soon. These steps are for the buyer edition.')} ${legal()} ${appleHelp()}</div>`:`<button class="purchase" data-try>${tr('デモを試す','Try the demo')}</button>`}`;
   $('guide').showModal();
 }
 function restore(){
