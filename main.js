@@ -74,7 +74,113 @@ function multi(){
     <div class="multi-end">${st.solo!==null?`<button data-act="unsolo">${tr('ソロを解除','Exit solo')}</button>`:st.pin!==null?`<button data-act="pinned">${sourceName(st.pin)} · ${tr("固定キーを試す","Try pinned key")}</button>`:tr('ヘッドホンでソロ再生','Select headphones to solo')}
     <button data-act="stop">${icon('pause')}${tr('すべて一時停止','Pause all')}</button></div></div>`;
 }
+// Match the Swift Device and Model sizes in points on the 1710 × 1112 display.
+const screenPoints = 1710;
+let isOpen = false, closeTask, hoverTask, volumeTask, holding = false, manualZoom = false;
+let observer;
+function updateScale(width) {
+  const viewport=$('viewport');
+  viewport.style.setProperty('--scale',width/screenPoints);
+  // Magnify the whole device around the camera, never just the player.
+  viewport.style.setProperty('--zoom',Math.min(3.7,Math.max(1,screenPoints*1.12/width)));
+}
+function zoom(inwards) {
+  $('viewport').classList.toggle('zoomed',inwards);
+  $('zoom').setAttribute('aria-pressed',String(inwards));
+  $('zoom').innerHTML=icon('search')+ (inwards?tr('画面全体','Full screen view'):tr('ノッチを拡大','Zoom in'));
+}
+function mini(){
+  const dual=st.mode===1;
+  const id=st.active;
+  const a=tr('ノッチを開く','Open notch');
+  const toggle=(i)=>`<button data-side="${i}" aria-label="${sourceName(i)} ${st.play[i]?tr('一時停止','Pause'):tr('再生','Play')}" class="side ${st.solo===i?'solo':''}">${cover(st.tracks[i])}<span>${icon(st.play[i]?'pause':'play')}</span></button>`;
+  const timer=st.mode===2;
+  const left=timer?icon('timer'):cover(st.tracks[id]);
+  const right=timer?`<span id="mini-clock">${times(st.remaining)}</span>`:pulse(st.play[id]);
+  const activeSide=$('mini').contains(document.activeElement)?document.activeElement.dataset.side:undefined;
+  $('mini').innerHTML=dual?toggle(1)+`<button data-expand aria-label="${a}"></button>`+toggle(0):
+    `<button data-expand aria-label="${a}" class="single ${timer?'countdown':''}">${left}${right}</button>`;
+  if(dual && activeSide!==undefined)$('mini').querySelector('[data-side="'+activeSide+'"]').focus({preventScroll:true});
+  const pod=$('pod');
+  pod.style.setProperty('--small', (timer?352:dual?336:296)+'px');
+  pod.style.setProperty('--wide', (st.mode<2?436:418)+'px');
+  pod.style.setProperty('--tall',(st.mode<2?189.5:206.5)+'px');
+  pod.classList.toggle('utility',st.mode>=2);
+}
+function cancelTimers(){
+  clearTimeout(hoverTask);clearTimeout(closeTask);
+}
+function reveal(value,{touch=false,keyboard=false}={}){
+  cancelTimers();
+  isOpen=value;
+  $('pod').classList.toggle('open',value);
+  $('mini').inert=value;
+  $('expanded').inert=!value;
+  if(!value){manualZoom=false;zoom(false)}
+  else if(touch && !manualZoom) zoom(true);
+  if(keyboard){
+    const target=value?$('notch').querySelector('button'):$('mini').querySelector('[data-expand]');
+    target.focus({preventScroll:true});
+  }
+}
+function showFromMenu(touch){
+  reveal(true,{touch});
+  // The native menu keeps the panel open for four seconds, or until the pointer arrives.
+  if(!touch && !$('pod').matches(':hover')) scheduleClose(4320);
+}
+function scheduleClose(delay=320){
+  cancelTimers();
+  if(!isOpen || holding) return;
+  closeTask=setTimeout(()=>{
+    if(!holding && !$('pod').matches(':hover') && !$('pod').querySelector(':focus-visible'))reveal(false);
+  },delay);
+}
+function attachScreen(){
+  const screen=document.querySelector('.display'),pod=$('pod');
+  observer?.disconnect();
+  observer=new ResizeObserver(([entry])=>updateScale(entry.contentRect.width));
+  observer.observe(screen);
+  updateScale(screen.clientWidth);
+  zoom(false);
+  reveal(false);
+  pod.addEventListener('pointerenter',e=>{
+    if(e.pointerType!=='mouse') return;
+    cancelTimers();
+    if(isOpen)return;
+    const bounds=pod.getBoundingClientRect();
+    const offset=Math.abs(e.clientX-bounds.left-bounds.width/2)/bounds.width*pod.offsetWidth;
+    hoverTask=setTimeout(()=>reveal(true),offset>104 && st.mode!==2?360:140);
+  });
+  pod.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')scheduleClose()});
+  pod.addEventListener('pointerdown',()=>{holding=true;cancelTimers()});
+  pod.addEventListener('focusout',e=>{
+    // Schedule before the next click so a toolbar action can cancel this close.
+    if(isOpen && e.relatedTarget && !pod.contains(e.relatedTarget) && !pod.matches(':hover'))scheduleClose();
+  });
+  pod.addEventListener('contextmenu',e=>{
+    const side=e.target.closest('[data-side]');
+    if(!side)return;
+    e.preventDefault();cancelTimers();act('solo-'+side.dataset.side);
+  });
+}
+function pointerUp(e){
+  if(!holding)return;
+  holding=false;
+  if(e.pointerType==='mouse'&&!$('pod').matches(':hover'))scheduleClose();
+}
+document.addEventListener('pointerup',pointerUp);
+document.addEventListener('pointercancel',pointerUp);
+document.addEventListener('pointerdown',e=>{
+  if(isOpen && !e.target.closest('#pod,#modes,#zoom,[data-try]'))reveal(false);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && isOpen && !$('guide').open){
+    reveal(false,{keyboard:$('pod').contains(document.activeElement)});
+  }
+});
+
 function demo(keep){
+  mini();
   const m=modes(), can=st.mode===0;
   const body=can?player():st.mode===1?multi():st.mode===2?`<div class="timer"><strong id="clock">${times(st.remaining)}</strong>
   ${button('timing',st.timing?'pause':'play',st.timing?tr('一時停止','Pause'):tr('開始','Start'),'class="primary"')}${button('reset','reset',tr('リセット','Reset'))}</div>`:
@@ -87,15 +193,15 @@ function demo(keep){
   ${st.mode===4?`<div class="shelf">${icon('archive')}<strong>${tr('ファイルを一時保管','File shelf')}</strong>${tr('Mac版では、ここにファイルをドラッグできます。','In the Mac app, drag files here to hold them.')}</div>`:body}`;
   $('modes').innerHTML=m.map((label,i)=>`<button data-act="mode-${i}" aria-pressed="${st.mode===i}">${icon(['note','grid','timer','bars'][i])}${label}</button>`).join('');
   $('instruction').textContent=[
-    tr('再生ボタンや波形をクリックしてみてください。','Try the play button or click the waveform.'),
-    tr('片方の音だけ止めたり、ヘッドホンでソロにできます。','Pause one source or click the headphones to solo it.'),
+    tr('ノッチにポインタを合わせるか、タップして開きます。','Hover over the notch or tap it to open.'),
+    tr('ノッチを閉じたら、左右のジャケットをクリックで再生・停止。スクロールで音量調整。','Click either cover to play or pause. Scroll over it to change the volume.'),
     tr('5分間のタイマーを試せます。','Try a five-minute timer.'),
     tr('実際のアプリでは、表示する情報を変更できます。','Choose your own metrics in the Mac app.'),
     tr('ファイルの操作はMac版で利用できます。','File handling is available in the Mac app.')
   ][st.mode]+' '+tr('音の出ないデモです。','Silent demo.');
   $('notch').classList.toggle('listing',st.mode===1);
   paintProgress();
-  if(keep)document.querySelector('[data-act="'+keep+'"]')?.focus({preventScroll:true});
+  if(keep && isOpen)document.querySelector('[data-act="'+keep+'"]')?.focus({preventScroll:true});
 }
 function paintProgress(){
   if(!$('position'))return;
@@ -138,19 +244,22 @@ function render(){
   <div class="terms">Apple silicon<i></i>macOS 14+<i></i>${tr('日本語UI','Japanese UI')}</div>
   </section>
   <section id="demo" aria-label="${tr('操作デモ','Interactive demo')}">
-  <div class="machine">
+  <div id="viewport"><div class="machine">
     <svg class="hardware" viewBox="990 148 2274 1532" aria-hidden="true" focusable="false">
       <defs><clipPath id="lid"><path d="M990 193 Q990 128 1048 127 L3207 170 Q3264 171 3263 227 L3195 1666 Q3194 1690 3189 1695 L1004 1650 Q999 1641 999 1620 Z"/></clipPath></defs>
       <image href="./assets/macbook-pro.webp" width="4032" height="3024" clip-path="url(#lid)" transform="matrix(1 -.019 .0202 1 -3 40)"/>
       <path d="M1017 213H3240L3205 1607H1052Z" fill="#050509"/>
     </svg>
-    <div class="display">
-      <img class="desktop" src="./assets/desktop.webp" alt="" width="1920" height="1080" fetchpriority="high">
-      <div class="menubar" aria-hidden="true"><img src="./assets/finder.png" width="480" height="30" alt=""><img src="./assets/status.png" width="390" height="30" alt=""></div>
-      <div class="pod"><div id="notch"></div></div>
-    </div>
-  </div>
-  <div class="pick"><div id="modes"></div><p id="instruction"></p></div>
+    <div class="display"><div class="scene">
+      <img class="desktop" src="./assets/desktop.webp?v=3" alt="" width="3420" height="2224" fetchpriority="high">
+      <div class="menubar" aria-hidden="true"><img src="./assets/finder.png?v=3" width="448" height="30" alt=""><img src="./assets/status.png?v=3" width="392" height="30" alt=""></div>
+      <div class="pod" id="pod"><div class="shell">
+        <div id="mini"></div>
+        <div id="expanded" inert><div id="notch"></div></div>
+      </div></div>
+    </div></div>
+  </div></div>
+  <div class="pick"><div id="modes"></div><button type="button" id="zoom" aria-pressed="false"></button><p id="instruction"></p></div>
   </section>
   </main></div>
   <section id="features" class="block"><div class="feature-head">
@@ -181,6 +290,7 @@ function render(){
   <div class="photo-credit">${tr('MacBook Proの写真','MacBook Pro photo')} · <a href="https://commons.wikimedia.org/wiki/File:MacBook_Pro_16_(M1_Pro,_2021)_-_Wikipedia.jpg" target="_blank" rel="noopener">Premeditated</a> ${tr('撮影、DFlhb 色補正。ベゼルの切り抜き・画面合成を含む写真と共有画像','with color correction by DFlhb. Photo and share image with cropping and screen overlay')} · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div>
   <footer>${brand()}<button data-updates>${tr('アップデート','Updates')}</button><button data-lang>${icon('globe')}${tr('English','日本語')}</button></footer>`;
   demo();
+  attachScreen();
 }
 
 
@@ -246,7 +356,18 @@ function act(key){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b)return;
-  if(b.hasAttribute('data-lang')){
+  const touch=e.pointerType==='touch'||e.pointerType==='pen'||matchMedia('(max-width:760px)').matches;
+  if(b.hasAttribute('data-expand')){
+    reveal(true,{touch,keyboard:e.detail===0});
+  }else if(b.hasAttribute('data-side')){
+    cancelTimers();
+    act('play-'+b.dataset.side);
+  }else if(b.id==='zoom'){
+    manualZoom=!$('viewport').classList.contains('zoomed');
+    reveal(true);zoom(manualZoom);
+    const top=$('viewport').getBoundingClientRect().top;
+    if(top<0)$('viewport').scrollIntoView({block:'start'});
+  }else if(b.hasAttribute('data-lang')){
     const footer=!!b.closest('footer');const url=new URL(location.href);
     lang=tr('en','ja');url.searchParams.set('lang',lang);
     history.replaceState(null,'',url);render();
@@ -254,10 +375,13 @@ document.addEventListener('click',e=>{
   }else if(b.hasAttribute('data-guide'))showGuide();
   else if(b.hasAttribute('data-updates'))showGuide(true);
   else if(b.hasAttribute('data-try')){
-    $('guide').close();st.mode=1;demo();
-    document.querySelector('.display').scrollIntoView({block:'center'});
-    document.querySelector('[data-act="play-1"]').focus({preventScroll:true});
-  }else if(b.dataset.act)act(b.dataset.act);
+    $('guide').close();st.mode=1;demo();showFromMenu(touch);
+    $('viewport').scrollIntoView({block:'center'});
+    if(!e.detail)document.querySelector('[data-act="play-1"]').focus({preventScroll:true});
+  }else if(b.dataset.act){
+    act(b.dataset.act);
+    if(b.dataset.act.startsWith('mode-'))showFromMenu(touch);
+  }
 });
 document.addEventListener('input',e=>{
   const s=e.target;
@@ -265,17 +389,27 @@ document.addEventListener('input',e=>{
   if(s.hasAttribute('data-vol')){st.vol[+s.dataset.vol]=+s.value;s.parentNode.firstChild.textContent=s.value+'%'}
 });
 document.addEventListener('wheel',e=>{
- const tile=e.target.closest('.info');
+ const tile=e.target.closest('.info,.sleeve,[data-side],.single .cover');
  if(!tile||!e.deltaY)return;
  e.preventDefault();
- const i=Number(tile.dataset.act.slice(-1));
+ const i=tile.hasAttribute('data-side')?Number(tile.dataset.side):tile.matches('.info')?Number(tile.dataset.act.slice(-1)):st.active;
  st.vol[i]=Math.max(0,Math.min(100,st.vol[i]-Math.sign(e.deltaY)*3));
- const s=document.querySelector('[data-vol="'+i+'"]');s.value=st.vol[i];s.parentNode.firstChild.textContent=s.value+'%';
+ const s=document.querySelector('[data-vol="'+i+'"]');
+ if(s){s.value=st.vol[i];s.parentNode.firstChild.textContent=s.value+'%'}
+ if(!isOpen)cancelTimers();
+ clearTimeout(volumeTask);
+ $('vol-note')?.remove();
+ const readout=document.createElement('span');
+ readout.id='vol-note';
+ readout.textContent=st.vol[i]+'%';
+ (tile.closest('button')||tile).appendChild(readout);
+ volumeTask=setTimeout(()=>readout.remove(),900);
 },{passive:false});
 setInterval(()=>{
   if(document.hidden)return;
   if(st.timing){
     if(--st.remaining<=0){st.timing=false;if(st.mode===2)demo()}
+    if($('mini-clock'))$('mini-clock').textContent=times(st.remaining);
     if($('clock'))$('clock').textContent=times(st.remaining);
   }
   if(st.play[st.active]&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
