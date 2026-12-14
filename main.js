@@ -19,7 +19,6 @@ const icons={
   solo:'<path d="M2 15v-3a10 10 0 0 1 20 0v3M2 13h3l1 7H4q-2 0-2-2zm20 0h-3l-1 7h2q2 0 2-2z"/>',
   wifi:'<path d="M1 9Q12 0 23 9M5 13q7-6 14 0m-10 4q3-3 6 0m-3 3h.01" stroke-width="2.65"/>',
   battery:'<rect x="1" y="6" width="19" height="12" rx="3"/><path d="M23 11v2"/><rect x="4" y="9" width="13" height="6" rx="1" fill="currentColor" stroke="none"/>',
-  apple:'<path fill="currentColor" stroke="none" d="M16.9.4c0 2.6-1.9 5.2-4.7 5.2-.2-2.6 2.1-5 4.7-5.2ZM20.8 8c-3.7 2.2-3.2 7.1.6 8.7-1.1 3.1-3.2 6.7-5.5 6.7-1.6 0-2.1-1-4.1-1s-2.8 1-4.1 1C5.1 23.4 1.5 17.2 1.5 12.6c0-4.3 2.7-7 6.1-7 1.8 0 3.4 1.2 4.4 1.2s3.2-1.3 4.6-1.3c1.8 0 3.4.8 4.2 2.5Z"/>',
   search:'<circle cx="10" cy="10" r="7"/><path d="M16 16l6 6"/>',
   sliders:'<rect x="2" y="3" width="20" height="7" rx="3.5"/><rect x="2" y="14" width="20" height="7" rx="3.5"/><circle cx="6" cy="6.5" r="1"/><circle cx="18" cy="17.5" r="1"/>',
   note:'<path d="M9 17V6l12-3v11m0-7L9 10" stroke-width="2.6"/><g fill="currentColor"><ellipse cx="6" cy="18" rx="3" ry="2.6"/><ellipse cx="18" cy="15" rx="3" ry="2.6"/></g>',
@@ -139,11 +138,17 @@ function render(){
   <div class="terms">Apple silicon<i></i>macOS 14+<i></i>${tr('日本語UI','Japanese UI')}</div>
   </section>
   <section id="demo" aria-label="${tr('操作デモ','Interactive demo')}">
-  <div class="aluminium"><div class="display">
-  <div class="menubar" aria-hidden="true"><div>${icon('apple')}<b>Finder</b><span>${tr('ファイル','File')}</span><span>${tr('編集','Edit')}</span><span>${tr('表示','View')}</span></div><div>${icon('battery')}${icon('wifi')}${icon('search')}${icon('sliders')}<b>9:41</b></div></div>
-  <div class="pod"><div id="notch"></div></div>
-  </div></div>
-  <div class="pick"><div id="modes"></div><p id="instruction"></p></div></section>
+  <div class="machine">
+    <svg class="hardware" viewBox="620 124 3000 2810" aria-hidden="true" focusable="false">
+      <defs><clipPath id="case-outline"><path d="M990 192 Q990 128 1048 127 L3207 170 Q3264 171 3263 227 L3195 1666 L3192 1702 Q3214 1712 3222 1742 L3583 2835 Q3594 2864 3574 2906 Q3560 2947 3512 2947 L703 2900 Q641 2897 642 2849 Q633 2813 641 2791 L982 1698 Q988 1675 1003 1663 L999 1620 Z"/></clipPath></defs>
+      <image href="./assets/macbook-pro.webp" width="4032" height="3024" clip-path="url(#case-outline)" transform="matrix(1 -.019 .0035 1 -1 40)"/>
+    </svg>
+    <div class="display">
+      <div class="menubar" aria-hidden="true"><div><b>Finder</b><span>${tr('ファイル','File')}</span><span>${tr('編集','Edit')}</span><span>${tr('表示','View')}</span></div><div>${icon('battery')}${icon('wifi')}${icon('search')}${icon('sliders')}<b>9:41</b></div></div>
+      <div class="pod"><div id="notch"></div></div>
+    </div>
+    <div class="pick"><div id="modes"></div><p id="instruction"></p></div>
+  </div></section>
   </main></div>
   <section id="features" class="block"><div class="feature-head">
   <h2>${tr('同時に流しても、<br>操作は別々。','Two players.<br>Separate controls.')}</h2>
@@ -170,6 +175,7 @@ function render(){
   <p>${legal()} ${appleHelp()}</p></div></section>
   <section id="faq" class="block"><h2>${tr('よくある質問','Questions')}</h2>
   <div>${questions.map(([q,a])=>`<details><summary>${q}${icon("plus")}</summary><p>${a}</p></details>`).join('')}</div></section>
+  <div class="photo-credit">${tr('MacBook Proの写真','MacBook Pro photo')} · <a href="https://commons.wikimedia.org/wiki/File:MacBook_Pro_16_(M1_Pro,_2021)_-_Wikipedia.jpg" target="_blank" rel="noopener">Premeditated</a> ${tr('撮影、DFlhb 色補正。切り抜き・画面合成を含む写真と共有画像','with color correction by DFlhb. Photo and share image with cropping and screen overlay')} · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div>
   <footer>${brand()}<button data-updates>${tr('アップデート','Updates')}</button><button data-lang>${icon('globe')}${tr('English','日本語')}</button></footer>`;
   demo();
 }
@@ -246,7 +252,7 @@ document.addEventListener('click',e=>{
   else if(b.hasAttribute('data-updates'))showGuide(true);
   else if(b.hasAttribute('data-try')){
     $('guide').close();st.mode=1;demo();
-    $('demo').scrollIntoView({block:'center'});
+    document.querySelector('.display').scrollIntoView({block:'center'});
     document.querySelector('[data-act="play-1"]').focus({preventScroll:true});
   }else if(b.dataset.act)act(b.dataset.act);
 });
