@@ -320,3 +320,6 @@ html:has(dialog[open]){overflow:hidden}
 }
 .showcase img{height:auto}
 .zoomed .desktop{transform:translateY(-17%)}
+
+.shop-contact{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 24px;padding:0 14px 22px;font-size:.88rem;color:var(--muted)}
+.shop-contact a{padding:6px 0}

@@ -325,6 +325,8 @@ function render(){
   <section id="faq" class="block"><h2>${tr('よくある質問','Questions')}</h2>
   <div>${questions.map(([q,a],i)=>`<details ${openQuestions[i]?"open":""}><summary>${q}${icon("plus")}</summary><p>${a}</p></details>`).join('')}</div></section>
   </main><div class="photo-credit">${tr('MacBook Proの写真','MacBook Pro photo')} · <a href="https://commons.wikimedia.org/wiki/File:MacBook_Pro_16_(M1_Pro,_2021)_-_Wikipedia.jpg" target="_blank" rel="noopener">Premeditated</a> ${tr('撮影、DFlhb 色補正。ベゼルの切り抜き・画面合成を含む写真と共有画像','with color correction by DFlhb. Photo and share image with cropping and screen overlay')} · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div>
+  <div class="shop-contact"><a href="https://notch-island-live.kuto888885.workers.dev/legal?lang=${lang}">${tr('特定商取引法に基づく表記・返品条件','Seller, returns and privacy')}</a>
+  <a href="mailto:kuuto9710@gmail.com">${tr('お問い合わせ','Contact support')}</a></div>
   <footer>${brand()}<button data-updates>${tr('アップデート','Updates')}</button><button data-lang>${icon('globe')}${tr('English','日本語')}</button></footer>`;
   demo();
   attachScreen();
