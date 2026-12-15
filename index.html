@@ -2,13 +2,15 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#ffffff">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notch Island — Macのノッチで音楽を操作</title>
 <meta name="description" content="Spotifyとミュージックをノッチから個別に操作。Notch IslandはAppleシリコン搭載Mac向けのネイティブアプリです。操作デモと使い方を日本語と英語で紹介。">
 <link rel="icon" type="image/png" href="./assets/icon.png">
 <link rel="preload" as="image" href="./assets/macbook-pro.webp">
 <link rel="preload" as="image" href="./assets/desktop.webp?v=3">
-<link rel="stylesheet" href="./styles.css?v=scale3">
+<link rel="stylesheet" href="./styles.css?v=studio1">
 <link rel="canonical" href="https://kuto888885.github.io/Notch-Island/">
 <meta property="og:title" content="Notch Island for Mac">
 <meta property="og:description" content="Spotifyとミュージックを、Macのノッチから個別に操作。日英の使い方ガイドと操作デモ。">
@@ -16,11 +18,21 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://kuto888885.github.io/Notch-Island/assets/share.png?v=scale3">
 <meta name="twitter:card" content="summary_large_image">
-<script defer src="./main.js?v=1.9"></script>
+<script defer src="./main.js?v=1.10.1&ui=studio1"></script>
 </head>
 <body>
-<div id="page"></div>
+<a class="skip" id="skip" href="#demo">デモへスキップ</a>
+<div id="page">
+  <section class="fallback">
+    <img src="./assets/icon.png" width="68" height="68" alt="">
+    <h1>Notch Island</h1>
+    <p>MacのノッチでApple MusicとSpotifyを個別に操作。<br>Appleシリコン搭載Mac・macOS 14以降</p>
+    <p lang="en">Control Apple Music and Spotify separately on your Mac.<br>Requires Apple silicon and macOS 14 or later.</p>
+    <p>操作デモにはJavaScriptが必要です。<br><span lang="en">Enable JavaScript for the interactive demo.</span></p>
+    <a href="">ページを再読み込み / Reload</a>
+  </section>
+</div>
 <dialog id="guide" aria-labelledby="guidetitle"></dialog>
-<noscript>Notch Island for Mac  ·  ¥299  ·  JavaScriptを有効にしてください。Please enable JavaScript.</noscript>
+
 </body>
 </html>
