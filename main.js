@@ -1,7 +1,7 @@
 
 'use strict';
 const $ = id => document.getElementById(id);
-const settings = Object.freeze({version:'1.10.1',productURL:''});
+const settings = Object.freeze({version:'1.10.1',productURL:'https://notch-island-live.kuto888885.workers.dev'});
 let lang = new URL(location.href).searchParams.get("lang") || 'ja';
 if(!['ja','en'].includes(lang)) lang='ja';
 const storeURL = /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(settings.productURL) ? settings.productURL : '';

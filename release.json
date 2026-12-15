@@ -1,6 +1,9 @@
 {
   "bundle": "local.odakuto.NotchIsland",
-  "build": 18,
-  "version": "1.9",
-  "sha256": "1b99008481264afbaa242fae89b2c0429cbb622189e73515bd5dc8027241ec4b"
+  "sha256": "df41666dfaa2d7eec3657a7113765ba92304d3214dd177f3be7ccbba2ef7244f",
+  "size": 3750334,
+  "origin": "https://notch-island-live.kuto888885.workers.dev",
+  "version": "1.10.1",
+  "build": 21,
+  "signature": "cDDrr45mm5VklI3DQmMJiMs0djZUNRIcGMfH8gBrW1fxZL5FAQU5cKuAaPa74cb+x7sdhMJnVyD8AtKegTgjCg=="
 }
